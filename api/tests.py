@@ -1,3 +1,1 @@
-from django.test import TestCase
-
-# Create your tests here.
+# Pruebas de la API: ver pruebas/ y pruebas_api.md.

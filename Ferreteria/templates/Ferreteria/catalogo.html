@@ -1,0 +1,59 @@
+{% extends 'Ferreteria/base.html' %}
+{% block title %}{% if categoria %}{{ categoria }} · {% endif %}Catálogo · McHammer{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Ruta">
+    <a href="{% url 'home' %}">Inicio</a> ›
+    {% if categoria %}<a href="{% url 'catalogo' %}">Catálogo</a> › {{ categoria }}{% else %}Catálogo{% endif %}
+</nav>
+
+<!-- Formulario GET que reúne búsqueda, orden y filtros -->
+<form id="filtros-form" method="get" action="{% url 'catalogo' %}">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+</form>
+
+<div class="catalogo-head">
+    <div>
+        <h1>{% if q %}Resultados para “{{ q }}”{% elif categoria %}{{ categoria }}{% else %}Catálogo de productos{% endif %}</h1>
+        <p class="text-muted">{{ total }} producto{{ total|pluralize }}</p>
+    </div>
+    {% if user.is_staff %}
+        <a class="btn btn-primary" href="{% url 'producto_crear' %}">Nuevo producto</a>
+    {% endif %}
+</div>
+
+<!-- Ordenar el catálogo por categoría -->
+<div class="cat-chips" aria-label="Categorías">
+    <a class="chip {% if not categoria %}active{% endif %}" href="{% url 'catalogo' %}">Todas</a>
+    {% for c in categorias %}
+        <a class="chip {% if categoria == c.categoria %}active{% endif %}"
+           href="{% url 'catalogo' %}?categoria={{ c.categoria|urlencode }}">{{ c.categoria }}<span>{{ c.total }}</span></a>
+    {% endfor %}
+</div>
+
+<div class="catalogo-opciones">
+    <label class="check">
+        <input type="checkbox" name="stock" value="1" form="filtros-form" {% if solo_stock %}checked{% endif %} onchange="this.form.submit()">
+        Solo con stock
+    </label>
+    <label for="orden" class="sr-only">Ordenar por</label>
+    <select name="orden" id="orden" form="filtros-form" onchange="this.form.submit()">
+        <option value="" {% if not orden %}selected{% endif %}>Orden predeterminado</option>
+        <option value="precio_asc" {% if orden == 'precio_asc' %}selected{% endif %}>Precio: menor a mayor</option>
+        <option value="precio_desc" {% if orden == 'precio_desc' %}selected{% endif %}>Precio: mayor a menor</option>
+        <option value="nombre" {% if orden == 'nombre' %}selected{% endif %}>Nombre (A–Z)</option>
+    </select>
+    <noscript><button type="submit" form="filtros-form" class="btn btn-secondary">Aplicar</button></noscript>
+</div>
+
+{% include 'Ferreteria/_recientes.html' %}
+
+<div class="grid">
+    {% for producto in productos %}
+        {% include 'Ferreteria/_tarjeta.html' with gestion=True %}
+    {% empty %}
+        <p>No encontramos productos con esos filtros. <a href="{% url 'catalogo' %}">Ver todo el catálogo</a></p>
+    {% endfor %}
+</div>
+{% endblock %}

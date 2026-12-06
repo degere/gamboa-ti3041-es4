@@ -1,0 +1,32 @@
+{% extends 'Ferreteria/base.html' %}
+{% load static formato %}
+{% block title %}Eliminar producto · McHammer{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <h1>Eliminar producto</h1>
+        <p>Esta acción no se puede deshacer.</p>
+    </div>
+
+    <div class="celda-producto" style="margin-bottom:1.5rem;">
+        {% if producto.imagen %}
+            <img src="{% static 'Ferreteria/img/' %}{{ producto.imagen }}" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:8px;object-fit:cover;">
+        {% endif %}
+        <div>
+            <strong>{{ producto.nombre }}</strong><br>
+            <span class="text-muted">{{ producto.categoria }} · {{ producto.precio|clp }}</span>
+        </div>
+    </div>
+
+    <p style="margin-bottom:1.2rem;">¿Seguro que quieres eliminar este producto del catálogo?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-row">
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a class="btn btn-secondary" href="{% url 'catalogo' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

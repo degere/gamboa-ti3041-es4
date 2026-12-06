@@ -1,0 +1,132 @@
+{% extends 'Ferreteria/base.html' %}
+{% load static %}
+{% block title %}McHammer · Ferretería en Osorno{% endblock %}
+
+{% block content %}
+<h1 class="sr-only">McHammer · Ferretería en Osorno</h1>
+
+<!-- Carrusel principal -->
+<section class="hero-carrusel" data-hero aria-roledescription="carrusel" aria-label="Destacados de la tienda">
+    <div class="hero-pista">
+        <article class="hero-slide s1 is-active">
+            <div class="hero-texto">
+                <span class="hero-tag">Herramientas</span>
+                <h2>Herramientas para cada proyecto</h2>
+                <p>Manuales y eléctricas, con stock real y atención personalizada en Osorno.</p>
+                <a class="btn btn-primary" href="{% url 'catalogo' %}?categoria=Herramientas">Ver herramientas</a>
+            </div>
+            <div class="hero-img"><img src="{% static 'Ferreteria/img/5.jpg' %}" alt="Llave ajustable"></div>
+        </article>
+
+        <article class="hero-slide s2">
+            <div class="hero-texto">
+                <span class="hero-tag">Electricidad</span>
+                <h2>Todo en electricidad</h2>
+                <p>Taladros, lijadoras, cables, enchufes y lámparas para tu hogar o tu obra.</p>
+                <a class="btn btn-primary" href="{% url 'catalogo' %}?categoria=Electricidad">Ver electricidad</a>
+            </div>
+            <div class="hero-img"><img src="{% static 'Ferreteria/img/3.jpg' %}" alt="Taladro"></div>
+        </article>
+
+        <article class="hero-slide s3">
+            <div class="hero-texto">
+                <span class="hero-tag">Pintura</span>
+                <h2>Renueva tus espacios</h2>
+                <p>Pinturas, rodillos y accesorios para darle una nueva cara a tu casa.</p>
+                <a class="btn btn-primary" href="{% url 'catalogo' %}?categoria=Pintura">Ver pinturas</a>
+            </div>
+            <div class="hero-img"><img src="{% static 'Ferreteria/img/11.jpg' %}" alt="Rodillo y pintura azul"></div>
+        </article>
+    </div>
+
+    <button type="button" class="hero-btn prev" aria-label="Diapositiva anterior">‹</button>
+    <button type="button" class="hero-btn next" aria-label="Diapositiva siguiente">›</button>
+    <div class="hero-dots">
+        <button type="button" class="hero-dot is-active" aria-label="Ir a la diapositiva 1"></button>
+        <button type="button" class="hero-dot" aria-label="Ir a la diapositiva 2"></button>
+        <button type="button" class="hero-dot" aria-label="Ir a la diapositiva 3"></button>
+    </div>
+</section>
+
+<!-- Beneficios -->
+<section class="beneficios" aria-label="Beneficios">
+    <div class="beneficio"><span class="ico">📦</span><div><strong>Stock actualizado</strong><span>Lo que ves es lo que hay</span></div></div>
+    <div class="beneficio"><span class="ico">🏬</span><div><strong>Retiro en tienda</strong><span>Av. Mackenna 1450, Osorno</span></div></div>
+    <div class="beneficio"><span class="ico">⏱️</span><div><strong>Pedidos por encargo</strong><span>En menos de 48 horas</span></div></div>
+    <div class="beneficio"><span class="ico">🤝</span><div><strong>Atención personalizada</strong><span>Para maestros y familias</span></div></div>
+</section>
+
+<!-- Carruseles de productos -->
+{% include 'Ferreteria/_carrusel.html' with titulo='Productos destacados' productos=destacados ver_todo=True %}
+{% include 'Ferreteria/_carrusel.html' with titulo='Últimos productos agregados' productos=nuevos %}
+{% include 'Ferreteria/_carrusel.html' with titulo='Vistos recientemente' productos=recientes %}
+
+<!-- Sobre nosotros -->
+<section id="nosotros" class="seccion">
+    <div class="seccion-head"><h2>Conoce McHammer</h2></div>
+    <div class="info-grid">
+        <article class="info-card">
+            
+            <div class="info-icon">📍</div>
+            <h3>Nuestra ubicación</h3>
+            <p>Nos encontramos en <strong>Av. Mackenna 1450, Osorno</strong>, a pasos del centro. Un local amplio, con estacionamiento y atención personalizada para maestros, constructoras y familias.</p>
+        </article>
+        <article class="info-card">
+            
+            <div class="info-icon">🛠️</div>
+            <h3>Más de 40 productos</h3>
+            <p>Herramientas manuales y eléctricas, pinturas, artículos de seguridad, gasfitería, electricidad y jardín. Cada producto se administra desde nuestra base de datos con stock actualizado en tiempo real.</p>
+        </article>
+        <article class="info-card">
+            
+            <div class="info-icon">🤝</div>
+            <h3>Compromiso local</h3>
+            <p>McHammer nace como un proyecto familiar osornino pensado para apoyar a quienes construyen con sus manos. Si no encuentras algo, lo conseguimos por encargo en menos de 48 horas.</p>
+        </article>
+    </div>
+</section>
+
+{% if user.is_staff %}
+<!-- Mensajes de clientes -->
+<section class="seccion" aria-label="Mensajes de clientes">
+    <div class="seccion-head"><h2>Mensajes de clientes</h2></div>
+    <div class="table-wrap">
+        <table class="tabla-carrito">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Mensaje</th>
+                    <th>Producto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in mensajes %}
+                <tr>
+                    <td>{{ m.nombre }}</td>
+                    <td>{{ m.correo }}</td>
+                    <td>{{ m.mensaje }}</td>
+                    <td>{% if m.producto %}{{ m.producto.nombre }}{% else %}—{% endif %}</td>
+                    <td>{{ m.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>{% if m.solucionado %}<span class="stock ok">Solucionado</span>{% else %}<span class="stock no">Pendiente</span>{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'toggle_solucionado' m.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary">
+                                {% if m.solucionado %}Marcar pendiente{% else %}Marcar solucionado{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">Aún no hay mensajes de clientes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

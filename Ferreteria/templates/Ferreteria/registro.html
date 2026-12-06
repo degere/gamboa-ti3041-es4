@@ -1,0 +1,28 @@
+{% extends 'Ferreteria/base.html' %}
+{% block title %}Crear cuenta · McHammer{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow">
+    <div class="panel-head">
+        <h1>Crear cuenta</h1>
+        <p>Solo te tomará un minuto.</p>
+    </div>
+
+    {% if form.non_field_errors %}
+        <div class="msg error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            {% include 'Ferreteria/_campo.html' %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Registrarme</button>
+    </form>
+
+    <div class="panel-alt">
+        <span>¿Ya tienes cuenta?</span>
+        <a class="btn btn-secondary btn-block" href="{% url 'login' %}">Iniciar sesión</a>
+    </div>
+</section>
+{% endblock %}

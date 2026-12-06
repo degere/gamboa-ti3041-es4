@@ -1,0 +1,9 @@
+.venv/
+env/
+venv/
+__pycache__/
+*.py[cod]
+.env
+*.log
+login.json
+refresh.json

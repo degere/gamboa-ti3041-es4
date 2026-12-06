@@ -1,0 +1,80 @@
+{% extends 'Ferreteria/base.html' %}
+{% load static formato %}
+{% block title %}Carrito · McHammer{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Ruta"><a href="{% url 'home' %}">Inicio</a> › Carrito</nav>
+<h1>Tu carrito</h1>
+
+{% if items %}
+<div class="table-wrap mt-2">
+<table class="tabla-carrito">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th style="text-align:center;">Cantidad</th>
+            <th>Subtotal</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>
+                <div class="celda-producto">
+                    {% if item.producto.imagen %}
+                        <img src="{% static 'Ferreteria/img/' %}{{ item.producto.imagen }}" alt="{{ item.producto.nombre }}" width="50" height="50">
+                    {% endif %}
+                    <a href="{% url 'producto_detalle' item.producto.id %}">{{ item.producto.nombre }}</a>
+                </div>
+            </td>
+            <td>{{ item.producto.precio|clp }}</td>
+            <td>
+                <div class="qty-controls">
+                    <a class="btn btn-secondary"
+                       href="{% url 'decrementar_carrito' item.producto.id %}?next={{ request.path }}"
+                       style="padding:0.2rem 0.6rem;">−</a>
+                    <span>{{ item.cantidad }}</span>
+                    <a class="btn btn-secondary"
+                       href="{% url 'incrementar_carrito' item.producto.id %}?next={{ request.path }}"
+                       style="padding:0.2rem 0.6rem;">+</a>
+                </div>
+            </td>
+            <td style="font-weight:700;">{{ item.subtotal|clp }}</td>
+            <td>
+                <a class="btn btn-danger"
+                   href="{% url 'quitar_carrito' item.producto.id %}?next={{ request.path }}"
+                   style="padding:0.3rem 0.7rem;">🗑️</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" style="text-align:right;">Total:</td>
+            <td colspan="2">{{ total|clp }}</td>
+        </tr>
+    </tfoot>
+</table>
+</div>
+
+<div class="flex-between mt-3">
+    <a class="btn btn-secondary" href="{% url 'catalogo' %}">← Seguir comprando</a>
+
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'comprar' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">✅ Confirmar compra</button>
+        </form>
+    {% else %}
+        <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'ver_carrito' %}">
+            Inicia sesión para comprar
+        </a>
+    {% endif %}
+</div>
+
+{% else %}
+<p class="mt-2">Tu carrito está vacío. <a href="{% url 'catalogo' %}">Ir al catálogo</a></p>
+{% endif %}
+{% endblock %}

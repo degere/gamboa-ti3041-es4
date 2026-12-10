@@ -3,7 +3,8 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import login
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import F, Count, Avg, Sum, Q
+from django.db.models import F, Count, Avg, Sum, Min, Max, Q, Value
+from django.views.decorators.cache import never_cache
 from .models import Producto, ConsultaCliente
 from .forms import RegistroForm, ProductoForm, ConsultaClienteForm
 
@@ -158,53 +159,166 @@ def toggle_solucionado(request, consulta_id):
 
 
 # ---------- Reportes (consultas con el ORM, solo staff) ----------
+#
+# Cada reporte tiene una función `_datos_*` que hace las consultas, y una vista que la usa.
+# La vista responde la página completa o, con ?parcial=1, solo el bloque de datos:
+# el JavaScript pide ese bloque cada pocos segundos y así el reporte se actualiza en vivo.
 
-@solo_staff
-def reporte_categorias(request):
-    """Reporte 1: resumen por categoría con annotate y totales con aggregate."""
+VALOR_STOCK = F('precio') * F('stock')      # valor de inventario de un producto
+
+
+def _barras(filas, campo, destino='barra'):
+    """Agrega a cada fila un porcentaje (0-100) respecto del mayor valor, para dibujar barras."""
+    def valor(f):
+        return (f[campo] if isinstance(f, dict) else getattr(f, campo)) or 0
+
+    maximo = max((valor(f) for f in filas), default=0)
+    for f in filas:
+        pct = round(valor(f) * 100 / maximo) if maximo else 0
+        if isinstance(f, dict):
+            f[destino] = pct
+        else:
+            setattr(f, destino, pct)
+
+
+def _responder(request, nombre, contexto):
+    """Página completa, o solo el bloque que se refresca en vivo (?parcial=1)."""
+    plantilla = f"Ferreteria/_{nombre}.html" if request.GET.get('parcial') == '1' else f"Ferreteria/{nombre}.html"
+    return render(request, plantilla, contexto)
+
+
+def _datos_categorias():
+    """annotate por categoría (Count, Avg, Min, Max, Sum, Count con filtro) + aggregate de totales."""
     filas = list(
         Producto.objects.values('categoria')
         .annotate(
             cantidad=Count('id'),
             precio_promedio=Avg('precio'),
+            precio_min=Min('precio'),
+            precio_max=Max('precio'),
             stock_total=Sum('stock'),
+            agotados=Count('id', filter=Q(stock=0)),
+            valor=Sum(VALOR_STOCK),
         )
         .order_by('categoria')
     )
+    totales = Producto.objects.aggregate(
+        productos=Count('id'),
+        categorias=Count('categoria', distinct=True),
+        stock_total=Sum('stock'),
+        precio_promedio=Avg('precio'),
+        agotados=Count('id', filter=Q(stock=0)),
+        valor=Sum(VALOR_STOCK),
+    )
+    totales['stock_total'] = totales['stock_total'] or 0
+    totales['valor'] = totales['valor'] or 0
+    totales['precio_promedio'] = round(totales['precio_promedio'] or 0)
+
     for fila in filas:
         fila['precio_promedio'] = round(fila['precio_promedio'] or 0)
         fila['stock_total'] = fila['stock_total'] or 0
-
-    totales = Producto.objects.aggregate(
-        productos=Count('id'),
-        stock=Sum('stock'),
-        precio_promedio=Avg('precio'),
-    )
-    totales['stock'] = totales['stock'] or 0
-    totales['precio_promedio'] = round(totales['precio_promedio'] or 0)
-
-    return render(request, 'Ferreteria/reporte_categorias.html', {'filas': filas, 'totales': totales})
+        fila['valor'] = fila['valor'] or 0
+        fila['pct_valor'] = round(fila['valor'] * 100 / totales['valor'], 1) if totales['valor'] else 0
+    _barras(filas, 'valor')
+    return {'filas': filas, 'totales': totales}
 
 
 @solo_staff
+@never_cache
+def reporte_categorias(request):
+    """Reporte 1: resumen por categoría, con valor de inventario y agotados."""
+    return _responder(request, 'reporte_categorias', _datos_categorias())
+
+
+def _datos_stock_critico(umbral, categoria):
+    """filter + order_by, aggregate con expresiones (Value - F) y annotate por categoría."""
+    base = Producto.objects.all()
+    if categoria:
+        base = base.filter(categoria=categoria)
+    bajo = base.filter(stock__lte=umbral)
+
+    productos = list(bajo.order_by('stock', 'nombre'))
+    limite_critico = umbral // 2
+    for p in productos:
+        if p.stock == 0:
+            p.estado, p.estado_texto = 'agotado', 'Agotado'
+        elif p.stock <= limite_critico:
+            p.estado, p.estado_texto = 'critico', 'Crítico'
+        else:
+            p.estado, p.estado_texto = 'bajo', 'Bajo'
+
+    cantidad = len(productos)
+    agotados = sum(1 for p in productos if p.stock == 0)
+    total_catalogo = base.count()
+    a_reponer = bajo.aggregate(n=Sum(Value(umbral) - F('stock')))['n'] or 0
+
+    por_categoria = list(
+        bajo.values('categoria')
+        .annotate(n=Count('id'), agotados=Count('id', filter=Q(stock=0)))
+        .order_by('-n', 'categoria')
+    )
+    _barras(por_categoria, 'n')
+
+    return {
+        'productos': productos,
+        'umbral': umbral,
+        'categoria': categoria,
+        'cantidad': cantidad,
+        'agotados': agotados,
+        'pct_catalogo': round(cantidad * 100 / total_catalogo) if total_catalogo else 0,
+        'a_reponer': a_reponer,
+        'por_categoria': por_categoria,
+    }
+
+
+@solo_staff
+@never_cache
 def reporte_stock_critico(request):
-    """Reporte 2: productos con stock igual o menor a un umbral (filter + order_by)."""
+    """Reporte 2: productos con stock igual o menor a un umbral, filtrable por categoría."""
     try:
         umbral = int(request.GET.get('umbral', 5))
     except ValueError:
         umbral = 5
     umbral = max(umbral, 0)
+    categoria = request.GET.get('categoria', '').strip()
 
-    productos = Producto.objects.filter(stock__lte=umbral).order_by('stock', 'nombre')
-    cantidad = productos.count()
-    agotados = productos.filter(stock=0).count()
+    contexto = _datos_stock_critico(umbral, categoria)
+    contexto['categorias'] = Producto.objects.order_by('categoria').values_list('categoria', flat=True).distinct()
+    return _responder(request, 'reporte_stock_critico', contexto)
 
-    return render(request, 'Ferreteria/reporte_stock_critico.html', {
-        'productos': productos,
-        'umbral': umbral,
-        'cantidad': cantidad,
-        'agotados': agotados,
-    })
+
+def _datos_inventario():
+    """Reporte 3: valor del inventario (annotate con F), rangos de precio y consultas (relación inversa)."""
+    top = list(Producto.objects.annotate(valor=VALOR_STOCK).order_by('-valor', 'nombre')[:10])
+    _barras(top, 'valor')
+
+    r = Producto.objects.aggregate(
+        economico=Count('id', filter=Q(precio__lt=5000)),
+        medio=Count('id', filter=Q(precio__gte=5000, precio__lt=20000)),
+        alto=Count('id', filter=Q(precio__gte=20000)),
+    )
+    rangos = [
+        {'nombre': 'Económico (menos de $5.000)', 'n': r['economico']},
+        {'nombre': 'Medio ($5.000 a $19.999)', 'n': r['medio']},
+        {'nombre': 'Alto ($20.000 o más)', 'n': r['alto']},
+    ]
+    _barras(rangos, 'n')
+
+    consultas = ConsultaCliente.objects.aggregate(
+        total=Count('id'),
+        pendientes=Count('id', filter=Q(solucionado=False)),
+        solucionadas=Count('id', filter=Q(solucionado=True)),
+    )
+    mas_consultados = list(
+        Producto.objects.annotate(n=Count('consultas')).filter(n__gt=0).order_by('-n', 'nombre')[:5]
+    )
+    return {'top': top, 'rangos': rangos, 'consultas': consultas, 'mas_consultados': mas_consultados}
+
+
+@solo_staff
+@never_cache
+def reporte_inventario(request):
+    return _responder(request, 'reporte_inventario', _datos_inventario())
 
 
 def registro(request):

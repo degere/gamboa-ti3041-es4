@@ -47,8 +47,6 @@
     <noscript><button type="submit" form="filtros-form" class="btn btn-secondary">Aplicar</button></noscript>
 </div>
 
-{% include 'Ferreteria/_recientes.html' %}
-
 <div class="grid">
     {% for producto in productos %}
         {% include 'Ferreteria/_tarjeta.html' with gestion=True %}
@@ -56,4 +54,6 @@
         <p>No encontramos productos con esos filtros. <a href="{% url 'catalogo' %}">Ver todo el catálogo</a></p>
     {% endfor %}
 </div>
+
+{% include 'Ferreteria/_recientes.html' %}
 {% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'Ferreteria/base.html' %}
+{% block title %}Inventario y consultas · McHammer{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Ruta"><a href="{% url 'home' %}">Inicio</a> › Inventario y consultas</nav>
+<h1>Reporte: inventario y consultas</h1>
+<p class="text-muted">Dónde está el valor del inventario, cómo se distribuyen los precios y qué dicen los clientes.</p>
+
+<section data-live="5" class="mt-2">
+    {% include 'Ferreteria/_live_bar.html' %}
+    <div data-live-target>
+        {% include 'Ferreteria/_reporte_inventario.html' %}
+    </div>
+</section>
+{% endblock %}

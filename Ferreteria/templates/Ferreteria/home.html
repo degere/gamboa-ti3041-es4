@@ -48,12 +48,40 @@
     </div>
 </section>
 
+<!-- Categorías rápidas (estilo Sodimac) -->
+<section class="categorias-rapidas container" aria-label="Categorías principales">
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Herramientas">
+        <span class="cat-ico"><i class="fa-solid fa-hammer"></i></span>
+        <span>Herramientas</span>
+    </a>
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Electricidad">
+        <span class="cat-ico"><i class="fa-solid fa-bolt"></i></span>
+        <span>Electricidad</span>
+    </a>
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Pintura">
+        <span class="cat-ico"><i class="fa-solid fa-paint-roller"></i></span>
+        <span>Pintura</span>
+    </a>
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Seguridad">
+        <span class="cat-ico"><i class="fa-solid fa-helmet-safety"></i></span>
+        <span>Seguridad</span>
+    </a>
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Jardin">
+        <span class="cat-ico"><i class="fa-solid fa-seedling"></i></span>
+        <span>Jardín</span>
+    </a>
+    <a class="cat-chip" href="{% url 'catalogo' %}?categoria=Accesorios">
+        <span class="cat-ico"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+        <span>Accesorios</span>
+    </a>
+</section>
+
 <!-- Beneficios -->
 <section class="beneficios" aria-label="Beneficios">
-    <div class="beneficio"><span class="ico">📦</span><div><strong>Stock actualizado</strong><span>Lo que ves es lo que hay</span></div></div>
-    <div class="beneficio"><span class="ico">🏬</span><div><strong>Retiro en tienda</strong><span>Av. Mackenna 1450, Osorno</span></div></div>
-    <div class="beneficio"><span class="ico">⏱️</span><div><strong>Pedidos por encargo</strong><span>En menos de 48 horas</span></div></div>
-    <div class="beneficio"><span class="ico">🤝</span><div><strong>Atención personalizada</strong><span>Para maestros y familias</span></div></div>
+    <div class="beneficio"><span class="ico"><i class="fa-solid fa-boxes-stacked"></i></span><div><strong>Stock actualizado</strong><span>Lo que ves es lo que hay</span></div></div>
+    <div class="beneficio"><span class="ico"><i class="fa-solid fa-store"></i></span><div><strong>Retiro en tienda</strong><span>Av. Mackenna 1450, Osorno</span></div></div>
+    <div class="beneficio"><span class="ico"><i class="fa-solid fa-stopwatch"></i></span><div><strong>Pedidos por encargo</strong><span>En menos de 48 horas</span></div></div>
+    <div class="beneficio"><span class="ico"><i class="fa-solid fa-handshake"></i></span><div><strong>Atención personalizada</strong><span>Para maestros y familias</span></div></div>
 </section>
 
 <!-- Carruseles de productos -->
@@ -67,19 +95,19 @@
     <div class="info-grid">
         <article class="info-card">
             
-            <div class="info-icon">📍</div>
+            <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
             <h3>Nuestra ubicación</h3>
             <p>Nos encontramos en <strong>Av. Mackenna 1450, Osorno</strong>, a pasos del centro. Un local amplio, con estacionamiento y atención personalizada para maestros, constructoras y familias.</p>
         </article>
         <article class="info-card">
             
-            <div class="info-icon">🛠️</div>
+            <div class="info-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
             <h3>Más de 40 productos</h3>
             <p>Herramientas manuales y eléctricas, pinturas, artículos de seguridad, gasfitería, electricidad y jardín. Cada producto se administra desde nuestra base de datos con stock actualizado en tiempo real.</p>
         </article>
         <article class="info-card">
             
-            <div class="info-icon">🤝</div>
+            <div class="info-icon"><i class="fa-solid fa-handshake"></i></div>
             <h3>Compromiso local</h3>
             <p>McHammer nace como un proyecto familiar osornino pensado para apoyar a quienes construyen con sus manos. Si no encuentras algo, lo conseguimos por encargo en menos de 48 horas.</p>
         </article>

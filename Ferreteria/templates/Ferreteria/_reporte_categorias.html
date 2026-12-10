@@ -1,0 +1,56 @@
+{% load formato %}
+<div class="kpi-grid">
+    <div class="kpi"><span class="kpi-etiqueta">Productos</span><strong class="kpi-valor">{{ totales.productos }}</strong><span class="kpi-nota">en {{ totales.categorias }} categoría{{ totales.categorias|pluralize }}</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Stock total</span><strong class="kpi-valor">{{ totales.stock_total }}</strong><span class="kpi-nota">unidades</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Valor del inventario</span><strong class="kpi-valor">{{ totales.valor|clp }}</strong><span class="kpi-nota">precio × stock</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Precio promedio</span><strong class="kpi-valor">{{ totales.precio_promedio|clp }}</strong><span class="kpi-nota">por producto</span></div>
+    <div class="kpi {% if totales.agotados %}alerta{% endif %}"><span class="kpi-etiqueta">Agotados</span><strong class="kpi-valor">{{ totales.agotados }}</strong><span class="kpi-nota">sin stock</span></div>
+</div>
+
+<div class="table-wrap mt-3">
+<table class="tabla-carrito tabla-reporte">
+    <thead>
+        <tr>
+            <th>Categoría</th>
+            <th class="num">Productos</th>
+            <th class="num">Precio promedio</th>
+            <th class="num">Mín. – Máx.</th>
+            <th class="num">Stock</th>
+            <th class="num">Agotados</th>
+            <th class="num">Valor inventario</th>
+            <th>% del valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fila in filas %}
+        <tr>
+            <td>{{ fila.categoria }}</td>
+            <td class="num">{{ fila.cantidad }}</td>
+            <td class="num">{{ fila.precio_promedio|clp }}</td>
+            <td class="num">{{ fila.precio_min|clp }} – {{ fila.precio_max|clp }}</td>
+            <td class="num">{{ fila.stock_total }}</td>
+            <td class="num">{% if fila.agotados %}<span class="estado agotado">{{ fila.agotados }}</span>{% else %}0{% endif %}</td>
+            <td class="num">{{ fila.valor|clp }}</td>
+            <td class="celda-barra">
+                <div class="barra" title="{{ fila.pct_valor }}%"><span style="width: {{ fila.barra }}%"></span></div>
+                <small>{{ fila.pct_valor }}%</small>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No hay productos cargados.</td></tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td>Total general</td>
+            <td class="num">{{ totales.productos }}</td>
+            <td class="num">{{ totales.precio_promedio|clp }}</td>
+            <td></td>
+            <td class="num">{{ totales.stock_total }}</td>
+            <td class="num">{{ totales.agotados }}</td>
+            <td class="num">{{ totales.valor|clp }}</td>
+            <td>100%</td>
+        </tr>
+    </tfoot>
+</table>
+</div>

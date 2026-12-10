@@ -1,47 +1,28 @@
 {% extends 'Ferreteria/base.html' %}
-{% load formato %}
 {% block title %}Stock crítico · McHammer{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Ruta"><a href="{% url 'home' %}">Inicio</a> › Stock crítico</nav>
 <h1>Reporte: stock crítico</h1>
-<p class="text-muted">Productos con stock igual o menor a {{ umbral }} unidades, del más bajo al más alto.</p>
+<p class="text-muted">Productos con stock igual o menor al umbral, del más bajo al más alto.</p>
 
 <form method="get" class="filtro-inline">
     <label for="umbral">Umbral de stock:</label>
     <input type="number" name="umbral" id="umbral" min="0" value="{{ umbral }}">
+    <label for="categoria">Categoría:</label>
+    <select name="categoria" id="categoria">
+        <option value="">Todas</option>
+        {% for c in categorias %}
+        <option value="{{ c }}"{% if c == categoria %} selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
     <button type="submit" class="btn btn-secondary">Filtrar</button>
 </form>
 
-<p>
-    <strong>{{ cantidad }}</strong> producto{{ cantidad|pluralize }} bajo el umbral,
-    de los cuales <strong>{{ agotados }}</strong> están agotados.
-</p>
-
-<div class="table-wrap mt-2">
-<table class="tabla-carrito">
-    <thead>
-        <tr>
-            <th>Producto</th>
-            <th>Categoría</th>
-            <th>Precio</th>
-            <th style="text-align:center;">Stock</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for p in productos %}
-        <tr>
-            <td>{{ p.nombre }}</td>
-            <td>{{ p.categoria }}</td>
-            <td>{{ p.precio|clp }}</td>
-            <td style="text-align:center;">
-                {% if p.stock == 0 %}<span class="stock no">Agotado</span>{% else %}{{ p.stock }}{% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4">No hay productos bajo ese umbral.</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
-</div>
+<section data-live="5" class="mt-2">
+    {% include 'Ferreteria/_live_bar.html' %}
+    <div data-live-target>
+        {% include 'Ferreteria/_reporte_stock_critico.html' %}
+    </div>
+</section>
 {% endblock %}

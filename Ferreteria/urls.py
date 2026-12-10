@@ -16,6 +16,7 @@ urlpatterns = [
     # Reportes
     path('reportes/categorias/', views.reporte_categorias, name='reporte_categorias'),
     path('reportes/stock-critico/', views.reporte_stock_critico, name='reporte_stock_critico'),
+    path('reportes/inventario/', views.reporte_inventario, name='reporte_inventario'),
 
     # Gestión de consultas (staff)
     path('consultas/<int:consulta_id>/toggle/', views.toggle_solucionado, name='toggle_solucionado'),

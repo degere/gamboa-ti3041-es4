@@ -5,35 +5,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}McHammer · Ferretería en Osorno{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'Ferreteria/css/style.css' %}?v=2">
-    <script src="{% static 'Ferreteria/js/sitio.js' %}?v=3" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{% static 'Ferreteria/css/style.css' %}?v=16">
+    <script src="{% static 'Ferreteria/js/sitio.js' %}?v=4" defer></script>
 </head>
 <body>
     <header class="site-header">
+        <div class="topbar">
+            <div class="container topbar-inner">
+                <span><i class="fa-solid fa-truck-fast"></i> Retiro gratis en tienda · Av. Mackenna 1450, Osorno</span>
+                <span><i class="fa-solid fa-clock"></i> Lun a Sáb · 9:00 – 19:00</span>
+            </div>
+        </div>
         <div class="mainbar container">
             <a class="logo" href="{% url 'home' %}">McHammer<small>Ferretería · Osorno</small></a>
 
             <form class="search" action="{% url 'catalogo' %}" method="get" role="search">
                 <input type="search" name="q" value="{{ q|default:'' }}" placeholder="¿Qué producto estás buscando?" aria-label="Buscar productos">
-                <button type="submit" class="btn btn-primary">🔍 Buscar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
             </form>
 
             <div class="acciones">
                 {% if user.is_authenticated %}
                     {% if user.is_superuser %}
-                        <a href="/admin/" target="_blank" class="nav-admin">⚙️ Admin</a>
+                        <a href="/admin/" target="_blank" class="nav-admin"><i class="fa-solid fa-gear"></i> Admin</a>
                     {% endif %}
-                    <span class="text-muted">👤 {{ user.username }}</span>
+                    <span class="text-muted"><i class="fa-solid fa-user"></i> {{ user.username }}</span>
                     <form method="post" action="{% url 'logout' %}" class="inline-form">
                         {% csrf_token %}
                         <button type="submit" class="link-btn">Salir</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'login' %}">👤 Iniciar sesión</a>
+                    <a href="{% url 'login' %}"><i class="fa-solid fa-user"></i> Iniciar sesión</a>
                 {% endif %}
 
                 <a href="{% url 'ver_carrito' %}">
-                    🛒 Carrito
+                    <i class="fa-solid fa-cart-shopping"></i> Carrito
                     {% with carrito=request.session.carrito %}
                         {% if carrito %}<span class="badge">{{ carrito|length }}</span>{% endif %}
                     {% endwith %}
@@ -49,6 +56,7 @@
                 {% if user.is_staff %}
                 <a class="navbar-extra" href="{% url 'reporte_categorias' %}">Reporte por categoría</a>
                 <a class="navbar-extra" href="{% url 'reporte_stock_critico' %}">Stock crítico</a>
+                <a class="navbar-extra" href="{% url 'reporte_inventario' %}">Inventario y consultas</a>
                 {% endif %}
                 <a class="navbar-extra" href="{% url 'contacto' %}">Contacto</a>
             </div>
@@ -81,12 +89,13 @@
                     {% if user.is_staff %}
                     <li><a href="{% url 'reporte_categorias' %}">Reporte por categoría</a></li>
                     <li><a href="{% url 'reporte_stock_critico' %}">Stock crítico</a></li>
+                    <li><a href="{% url 'reporte_inventario' %}">Inventario y consultas</a></li>
                     {% endif %}
                 </ul>
             </div>
             <div>
                 <h4>Contacto</h4>
-                <p>Av. Mackenna 1450<br>Osorno, Región de Los Lagos<br>📞 +56 64 2 345 678<br>✉️ contacto@mchammer.cl<br>🕒 Lun a Sáb · 9:00 – 19:00</p>
+                <p>Av. Mackenna 1450<br>Osorno, Región de Los Lagos<br><i class="fa-solid fa-phone"></i> +56 64 2 345 678<br><i class="fa-solid fa-envelope"></i> contacto@mchammer.cl<br><i class="fa-solid fa-clock"></i> Lun a Sáb · 9:00 – 19:00</p>
             </div>
         </div>
         <p class="footer-copy">© {% now "Y" %} McHammer SpA</p>

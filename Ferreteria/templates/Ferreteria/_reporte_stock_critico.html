@@ -1,0 +1,47 @@
+{% load formato %}
+<div class="kpi-grid">
+    <div class="kpi {% if cantidad %}alerta{% endif %}"><span class="kpi-etiqueta">Bajo el umbral</span><strong class="kpi-valor">{{ cantidad }}</strong><span class="kpi-nota">producto{{ cantidad|pluralize }} con {{ umbral }} o menos</span></div>
+    <div class="kpi {% if agotados %}alerta{% endif %}"><span class="kpi-etiqueta">Agotados</span><strong class="kpi-valor">{{ agotados }}</strong><span class="kpi-nota">sin unidades</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Del catálogo</span><strong class="kpi-valor">{{ pct_catalogo }}%</strong><span class="kpi-nota">{% if categoria %}de {{ categoria }}{% else %}de todos los productos{% endif %}</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Unidades a reponer</span><strong class="kpi-valor">{{ a_reponer }}</strong><span class="kpi-nota">para llegar al umbral</span></div>
+</div>
+
+{% if por_categoria %}
+<h2 class="mt-3">Por categoría</h2>
+<div class="barras-lista">
+    {% for c in por_categoria %}
+    <div class="barra-fila">
+        <span class="barra-nombre">{{ c.categoria }}</span>
+        <div class="barra"><span style="width: {{ c.barra }}%"></span></div>
+        <span class="barra-dato">{{ c.n }}{% if c.agotados %} · {{ c.agotados }} agotado{{ c.agotados|pluralize }}{% endif %}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="table-wrap mt-3">
+<table class="tabla-carrito tabla-reporte">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th class="num">Precio</th>
+            <th class="num">Stock</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in productos %}
+        <tr>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.categoria }}</td>
+            <td class="num">{{ p.precio|clp }}</td>
+            <td class="num">{{ p.stock }}</td>
+            <td><span class="estado {{ p.estado }}">{{ p.estado_texto }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hay productos bajo ese umbral. <i class="fa-solid fa-circle-check text-lime"></i></td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>

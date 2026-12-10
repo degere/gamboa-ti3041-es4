@@ -1,0 +1,65 @@
+{% load formato %}
+<div class="kpi-grid">
+    <div class="kpi"><span class="kpi-etiqueta">Consultas recibidas</span><strong class="kpi-valor">{{ consultas.total }}</strong><span class="kpi-nota">desde el formulario</span></div>
+    <div class="kpi {% if consultas.pendientes %}alerta{% endif %}"><span class="kpi-etiqueta">Pendientes</span><strong class="kpi-valor">{{ consultas.pendientes }}</strong><span class="kpi-nota">por responder</span></div>
+    <div class="kpi"><span class="kpi-etiqueta">Solucionadas</span><strong class="kpi-valor">{{ consultas.solucionadas }}</strong><span class="kpi-nota">cerradas</span></div>
+</div>
+
+<h2 class="mt-3">Top 10 por valor de inventario</h2>
+<div class="table-wrap mt-2">
+<table class="tabla-carrito tabla-reporte">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th class="num">Precio</th>
+            <th class="num">Stock</th>
+            <th class="num">Valor</th>
+            <th>Peso</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in top %}
+        <tr>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.categoria }}</td>
+            <td class="num">{{ p.precio|clp }}</td>
+            <td class="num">{{ p.stock }}</td>
+            <td class="num">{{ p.valor|clp }}</td>
+            <td class="celda-barra"><div class="barra"><span style="width: {{ p.barra }}%"></span></div></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No hay productos cargados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<div class="dos-columnas mt-3">
+    <div>
+        <h2>Distribución por rango de precio</h2>
+        <div class="barras-lista mt-2">
+            {% for r in rangos %}
+            <div class="barra-fila">
+                <span class="barra-nombre">{{ r.nombre }}</span>
+                <div class="barra"><span style="width: {{ r.barra }}%"></span></div>
+                <span class="barra-dato">{{ r.n }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div>
+        <h2>Productos con más consultas</h2>
+        <div class="barras-lista mt-2">
+            {% for p in mas_consultados %}
+            <div class="barra-fila">
+                <span class="barra-nombre">{{ p.nombre }}</span>
+                <div class="barra"><span style="width: {% widthratio p.n mas_consultados.0.n 100 %}%"></span></div>
+                <span class="barra-dato">{{ p.n }}</span>
+            </div>
+            {% empty %}
+            <p class="text-muted">Aún no hay consultas asociadas a productos.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -32,9 +32,9 @@
 
         <div class="btn-row">
             {% if producto.stock > 0 %}
-                <a class="btn btn-primary" href="{% url 'agregar_carrito' producto.id %}?next={{ request.path }}">🛒 Agregar al carrito</a>
+                <a class="btn btn-primary" href="{% url 'agregar_carrito' producto.id %}?next={{ request.path }}"><i class="fa-solid fa-cart-plus"></i> Agregar al carrito</a>
             {% endif %}
-            <a class="btn btn-secondary" href="{% url 'contacto' %}?producto={{ producto.id }}">✉️ Consultar por este producto</a>
+            <a class="btn btn-secondary" href="{% url 'contacto' %}?producto={{ producto.id }}"><i class="fa-solid fa-envelope"></i> Consultar por este producto</a>
         </div>
 
         <p><a href="{% url 'catalogo' %}">← Volver al catálogo</a></p>

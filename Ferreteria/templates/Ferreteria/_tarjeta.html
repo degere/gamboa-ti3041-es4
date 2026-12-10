@@ -15,7 +15,7 @@
         <div class="card-actions">
             {% if producto.stock > 0 %}
                 <p class="stock ok">Disponible: {{ producto.stock }}</p>
-                <a class="btn btn-primary" href="{% url 'agregar_carrito' producto.id %}?next={{ request.get_full_path|urlencode }}">🛒 Agregar al carrito</a>
+                <a class="btn btn-primary" href="{% url 'agregar_carrito' producto.id %}?next={{ request.get_full_path|urlencode }}"><i class="fa-solid fa-cart-plus"></i> Agregar al carrito</a>
             {% else %}
                 <p class="stock no">Sin stock</p>
                 <button class="btn btn-secondary" disabled>Agotado</button>

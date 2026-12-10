@@ -45,7 +45,7 @@
             <td>
                 <a class="btn btn-danger"
                    href="{% url 'quitar_carrito' item.producto.id %}?next={{ request.path }}"
-                   style="padding:0.3rem 0.7rem;">🗑️</a>
+                   style="padding:0.3rem 0.7rem;" aria-label="Eliminar"><i class="fa-solid fa-trash-can"></i></a>
             </td>
         </tr>
         {% endfor %}
@@ -65,7 +65,7 @@
     {% if user.is_authenticated %}
         <form method="post" action="{% url 'comprar' %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-primary">✅ Confirmar compra</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> Confirmar compra</button>
         </form>
     {% else %}
         <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'ver_carrito' %}">
